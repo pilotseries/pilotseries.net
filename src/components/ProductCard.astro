@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { statusLabels } from '../lib/products';
+
+interface Props {
+  product: CollectionEntry<'products'>;
+  connection?: string;
+  heading?: 'h2' | 'h3';
+}
+const { product, connection, heading: Heading = 'h3' } = Astro.props;
+const d = product.data;
+---
+
+<a class="product-card" data-product={product.id} href={`/${product.id}/`}>
+  <div class="card-top">
+    <img class="product-icon" src={`/images/${product.id}/icon.png`} alt="" width="48" height="48" loading="lazy" />
+    <span class="status" data-status={d.status}>{statusLabels[d.status]}</span>
+  </div>
+  <div class="card-copy">
+    <p class="card-role">{d.role}</p>
+    <Heading>{d.name}</Heading>
+    <p>{connection ?? d.tagline}</p>
+  </div>
+  <span class="card-arrow" aria-hidden="true">↗</span>
+</a>

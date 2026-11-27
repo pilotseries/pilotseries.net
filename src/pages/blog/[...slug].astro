@@ -1,0 +1,50 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getPosts, getProducts } from '../../lib/content';
+import { SITE } from '../../site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const product = d.product ? (await getProducts()).find((p) => p.id === d.product) : undefined;
+const url = new URL(`/blog/${post.id}/`, SITE.url).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.date.toISOString(),
+  dateModified: (d.updated ?? d.date).toISOString(),
+  url,
+  inLanguage: 'ja',
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+---
+
+<Base title={d.title} description={d.description} type="article" jsonLd={jsonLd}>
+  <div class="shell document-page">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="現在地"><a href="/blog/">ブログ</a><span aria-hidden="true">/</span><span aria-current="page">記事</span></nav>
+      <header class="page-heading">
+        <div class="article-meta">
+          <time datetime={d.date.toISOString()}>{d.date.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' })}</time>
+          {d.tags.map((tag: string) => <span>{tag}</span>)}
+        </div>
+        <h1>{d.title}</h1>
+      </header>
+      <div class="prose article-body">
+        <Content />
+      </div>
+      {product && <aside class="article-related"><ProductCard product={product} /></aside>}
+      <a class="text-link article-back" href="/blog/"><span aria-hidden="true">←</span> 記事一覧</a>
+    </article>
+  </div>
+</Base>

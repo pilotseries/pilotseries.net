@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import { getProducts } from '../lib/content';
+import { characters } from '../lib/products';
+import { SITE } from '../site';
+
+const products = await getProducts();
+---
+
+<Base title="サイト情報・ライセンス・免責" description="Pilot シリーズの開発、ライセンス、免責、問い合わせ先。">
+  <div class="shell document-page">
+    <header class="page-heading">
+      <h1>このサイトについて</h1>
+      <p class="lede">Pilot シリーズは、インフラエンジニア向けのデスクトップツール群です。</p>
+    </header>
+    <div class="document-layout">
+      <nav class="local-nav" aria-label="ページ内ナビ">
+        <ul>
+          <li><a href="#development">開発・お問い合わせ</a></li>
+          <li><a href="#license">ライセンス</a></li>
+          <li><a href="#disclaimer">免責</a></li>
+          <li><a href="#flock">Pilot Flock</a></li>
+        </ul>
+      </nav>
+      <div>
+        <section id="development" class="detail-section prose">
+          <h2>開発・お問い合わせ</h2>
+          <p>個人で開発しています。公開製品は無料です。不具合の報告や要望は、各製品の GitHub Issues にお寄せください。</p>
+          <p><a href={SITE.github}>GitHub（pilotseries） <span aria-hidden="true">↗</span></a></p>
+        </section>
+        <section id="license" class="detail-section prose">
+          <h2>ライセンス</h2>
+          <p>公開製品は Apache License 2.0 で配布しています。配布物には同梱ライブラリのライセンス一覧（THIRD_PARTY_LICENSES）が含まれます。</p>
+        </section>
+        <section id="disclaimer" class="detail-section prose">
+          <h2>免責</h2>
+          <ul>
+            <li>ソフトウェアは「現状のまま」提供します。利用結果について、開発者は責任を負いません。</li>
+            <li>config やログを AI に送信するかは利用者が判断してください。DriftPilot の解析と UnisonPilot のログ解析は送信前に内容を表示します。CommandPilot では送信済みの内容を画面で確認できます。送信先でのデータの扱いには、AI サービスの規約が適用されます。</li>
+            <li>Cisco・FortiGate・Si-R などの名称は、それぞれの権利者の商標または登録商標です。</li>
+          </ul>
+        </section>
+        <section id="flock" class="detail-section">
+          <h2>Pilot Flock</h2>
+          <p class="meta">Pilot シリーズのキャラクター</p>
+          <div class="flock-grid">
+            {products.map((product) => {
+              const character = characters[product.id];
+              return (
+                <a href={`/${product.id}/`} data-product={product.id}>
+                  <img src={`/images/${product.id}/${character.asset}`} width="150" height="130" loading="lazy" alt="" />
+                  <strong>{character.name}</strong>
+                  <span>{product.data.name}</span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</Base>

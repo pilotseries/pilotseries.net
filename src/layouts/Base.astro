@@ -1,0 +1,111 @@
+---
+import '../styles/global.css';
+import Brand from '../components/Brand.astro';
+import { SITE } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const { title, description = SITE.description, image = '/images/series/og.png', type = 'website', jsonLd, noindex = false } = Astro.props;
+const fullTitle = title ? `${title}｜${SITE.name}` : `${SITE.name}｜インフラエンジニア向け config diff・機器運用ツール`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/driftpilot/', label: 'DriftPilot' },
+  { href: '/products/', label: '製品一覧' },
+  { href: '/blog/', label: 'ブログ' },
+  { href: '/about/', label: 'サイト情報' },
+];
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('pilot-theme');
+        if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} ブログ`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {ld.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d).replaceAll('<', '\\u003c')} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <Brand />
+        <nav class="site-nav" aria-label="サイト">
+          {nav.map(({ href, label }) => (
+            <a href={href} aria-current={path === href || (href === '/blog/' && path.startsWith(href)) ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="ダークモード" aria-pressed="false" hidden>
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span>ダーク</span>
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div class="footer-brand">
+          <Brand />
+          <small>© 2026 {SITE.name}</small>
+        </div>
+        <nav class="footer-links" aria-label="サイト情報">
+          <a href="/products/">製品一覧</a>
+          <a href="/about/">サイト情報・免責</a>
+          <a href="/privacy/">プライバシー</a>
+          <a href="/rss.xml">RSS</a>
+          <a href={SITE.github}>GitHub <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+    </footer>
+    <script is:inline>
+      const themeToggle = document.getElementById('theme-toggle');
+      const colorPreference = matchMedia('(prefers-color-scheme: dark)');
+      const themeRoot = document.documentElement;
+      const isDark = () => (themeRoot.dataset.theme ?? (colorPreference.matches ? 'dark' : 'light')) === 'dark';
+      const updateThemeToggle = () => themeToggle.setAttribute('aria-pressed', String(isDark()));
+      updateThemeToggle();
+      themeToggle.hidden = false;
+      colorPreference.addEventListener('change', updateThemeToggle);
+      themeToggle.addEventListener('click', () => {
+        const theme = isDark() ? 'light' : 'dark';
+        themeRoot.dataset.theme = theme;
+        try { localStorage.setItem('pilot-theme', theme); } catch {}
+        updateThemeToggle();
+      });
+    </script>
+  </body>
+</html>

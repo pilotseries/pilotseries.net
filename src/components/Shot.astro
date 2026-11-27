@@ -1,0 +1,18 @@
+---
+interface Props {
+  shot: { src: string; alt: string; caption: string; width: number; height: number };
+  eager?: boolean;
+}
+const { shot, eager = false } = Astro.props;
+---
+
+<figure class="shot">
+  <a href={shot.src}>
+    <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height}
+      loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding={eager ? 'sync' : 'async'} />
+    <span class="shot-caption">
+      <span aria-hidden="true">{shot.caption}</span>
+      <span>拡大 <span aria-hidden="true">↗</span></span>
+    </span>
+  </a>
+</figure>

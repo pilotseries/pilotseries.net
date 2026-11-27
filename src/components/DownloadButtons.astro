@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getLatestRelease, formatSize } from '../lib/releases';
+
+interface Props {
+  product: CollectionEntry<'products'>;
+}
+const { product } = Astro.props;
+const d = product.data;
+const release = d.status === 'released' && d.repo ? await getLatestRelease(d.repo, d.assets) : undefined;
+const releasesOnly = release?.links.every((link) => link.url === release.pageUrl);
+const compactLabels: Record<string, string> = { windows: 'Windows（x64）', macos: 'macOS（arm64）' };
+---
+
+{release && (
+  <div class="downloads">
+    <div class="download-links">
+      {releasesOnly ? (
+        <a class="button button-primary" href={release.pageUrl}>
+          <span aria-hidden="true">↓</span>
+          <span>Releases でダウンロード</span>
+        </a>
+      ) : release.links.map((link, i) => (
+        <a
+          class:list={['button', i === 0 ? 'button-primary' : 'button-secondary']}
+          href={link.url}
+          data-download={`${d.name}-${link.os}`}
+        >
+          <span class="download-arrow" aria-hidden="true">↓</span>
+          <span>
+            <strong class="download-label">{link.label}</strong>
+            <strong class="download-label-compact">{compactLabels[link.os] ?? link.label}</strong>
+            <small>
+              {link.url === release.pageUrl ? 'Releases でダウンロード' : 'ダウンロード'}
+              {link.size && ` / ${formatSize(link.size)}`}
+            </small>
+          </span>
+        </a>
+      ))}
+    </div>
+    <div class="download-meta">
+      {release.version && <span>最新 v{release.version}</span>}
+      <span>無償・{d.license}</span>
+      {!releasesOnly && <a href={release.pageUrl}>リリースノート <span aria-hidden="true">↗</span></a>}
+      {release.checksumsUrl && <a href={release.checksumsUrl}>SHA256 <span aria-hidden="true">↗</span></a>}
+    </div>
+    {releasesOnly && <p class="meta platform-note">{release.links.map((link) => link.label).join('・')}</p>}
+  </div>
+)}

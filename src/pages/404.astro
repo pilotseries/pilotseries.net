@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="404｜ページが見つかりません" noindex>
+  <section class="shell not-found">
+    <div>
+      <p class="error-code">404</p>
+      <h1>ページが見つかりません</h1>
+      <p class="lede">ページが移動または削除された可能性があります。</p>
+      <nav class="hero-links" aria-label="移動先">
+        <a class="button button-primary" href="/">トップに戻る</a>
+        <a class="button button-secondary" href="/products/">製品一覧</a>
+      </nav>
+    </div>
+    <div class="media-stage error-stage">
+      <img src="/images/driftpilot/mirarin-flight.webp" width="261" height="270" alt="" />
+    </div>
+  </section>
+</Base>

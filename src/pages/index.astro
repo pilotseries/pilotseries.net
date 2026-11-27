@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import DownloadButtons from '../components/DownloadButtons.astro';
+import MaskingDemo from '../components/MaskingDemo.astro';
+import ProductFlow from '../components/ProductFlow.astro';
+import ProductCard from '../components/ProductCard.astro';
+import PostList from '../components/PostList.astro';
+import Shot from '../components/Shot.astro';
+import { getProducts, getPosts } from '../lib/content';
+import { SITE } from '../site';
+
+const products = await getProducts();
+const drift = products.find((p) => p.id === 'driftpilot')!;
+const posts = (await getPosts()).slice(0, 3);
+const highlights = [
+  { href: '/driftpilot/#coverage', label: '12 社の config', text: 'Cisco・FortiGate・Juniper など', icon: '▤' },
+  { href: '/driftpilot/#safety', label: 'AI 送信前にマスキング', text: '送信内容の全体を確認して承認', icon: '◈' },
+  { href: '/driftpilot/#usage', label: 'ローカルで比較', text: 'AI と更新チェックを使わずに動作', icon: '⌁' },
+];
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'ja' },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, logo: `${SITE.url}/favicon.svg`, sameAs: [SITE.github] },
+];
+---
+
+<Base jsonLd={jsonLd}>
+  <section class="hero home-hero" data-product="driftpilot" aria-labelledby="hero-title">
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <div class="product-identity">
+          <img class="product-icon" src="/images/driftpilot/icon.png" alt="" width="40" height="40" />
+          <strong>DriftPilot</strong>
+          <span class="status" data-status="released">公開済み</span>
+        </div>
+        <h1 id="hero-title"><span>config を、</span><span>構造で diff。</span></h1>
+        <p class="lede">12 社のネットワーク機器の config を構造化 diff。AI 解析は機密情報をマスキングしてから送信。AI と更新チェックを使わず、通信なしで比較できます。</p>
+        <DownloadButtons product={drift} />
+        <a class="text-link" href="/driftpilot/">DriftPilot の詳細 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="media-stage home-stage">
+        <Shot shot={{ ...drift.data.screenshots[0], caption: 'Cisco config の比較結果（v0.2.3）' }} eager />
+        <MaskingDemo compact />
+      </div>
+    </div>
+    <div class="shell">
+      <div class="highlights">
+        {highlights.map(({ href, label, text, icon }) => (
+          <a href={href}>
+            <span class="highlight-icon" aria-hidden="true">{icon}</span>
+            <div><strong>{label}</strong><span>{text}</span></div>
+            <span class="highlight-arrow" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="products-title">
+    <div class="shell">
+      <div class="section-heading">
+        <div>
+          <h2 id="products-title">Pilot シリーズの製品</h2>
+          <p>インフラエンジニア向けのデスクトップツール。</p>
+        </div>
+        <a class="text-link" href="/products/">製品一覧 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="card-grid card-grid-home">
+        {products.map((product) => <ProductCard product={product} />)}
+      </div>
+      <ProductFlow />
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="band band-alt" aria-labelledby="news-title">
+      <div class="shell">
+        <div class="section-heading">
+          <h2 id="news-title">ブログ</h2>
+          <a class="text-link" href="/blog/">記事一覧 <span aria-hidden="true">→</span></a>
+        </div>
+        <PostList posts={posts} />
+      </div>
+    </section>
+  )}
+</Base>

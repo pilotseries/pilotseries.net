@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+const { posts } = Astro.props;
+---
+
+<ul class="post-list">
+  {posts.map((post) => (
+    <li>
+      <a href={`/blog/${post.id}/`}>
+        <time datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' })}</time>
+        <div>
+          <strong>{post.data.title}</strong>
+          <p>{post.data.description}</p>
+        </div>
+        <span class="card-arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
+  ))}
+</ul>

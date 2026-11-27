@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="プライバシー｜サイトのアクセス記録・製品の通信先" description="pilotseries.net のアクセス記録と、Pilot シリーズの各製品の通信先。">
+  <div class="shell document-page">
+    <header class="page-heading">
+      <h1>プライバシー</h1>
+      <p class="lede">サイトのアクセス記録と、各製品の通信先。</p>
+    </header>
+    <div class="document-layout">
+      <nav class="local-nav" aria-label="ページ内ナビ"><ul><li><a href="#site">このサイト</a></li><li><a href="#product-traffic">製品の通信先</a></li></ul></nav>
+      <div>
+        <section id="site" class="detail-section prose">
+          <h2>このサイト</h2>
+          <ul>
+            <li>このサイトは Cookie を使いません。</li>
+            <li>アクセス数の把握に、Cookie を使わない Cloudflare Web Analytics を利用することがあります。個人を特定する情報は収集しません。</li>
+            <li>サイトは GitHub Pages で配信しています。配信の記録は GitHub が扱います。</li>
+            <li>配布ファイルは GitHub Releases から配信します。</li>
+          </ul>
+        </section>
+        <section id="product-traffic" class="detail-section">
+          <h2>製品の通信先</h2>
+          <dl class="startup">
+            <div><dt><a href="/driftpilot/#safety">DriftPilot</a></dt><dd>AI 解析は利用者が設定した API または CLI を使います。更新チェックは GitHub Releases に問い合わせます。両方を使わない場合、外部と通信しません。</dd></div>
+            <div><dt><a href="/commandpilot/#safety">CommandPilot</a></dt><dd>接続した機器と、利用者が登録してフォルダーに許可した LLM の接続先と通信します。AI は全フォルダーで既定オフです。</dd></div>
+            <div><dt><a href="/unisonpilot/#safety">UnisonPilot</a></dt><dd>接続する機器と、利用者が設定した AI の宛先と通信します。</dd></div>
+            <div><dt><a href="/partspilot/#safety">PartsPilot</a></dt><dd>配布・受信は設定した待ち受け先で行います。機器へ接続する機能の宛先は利用者が指定します。通知は有効化した宛先へ送信し、既存 DHCP サーバーの検出はローカル LAN 内で行います。</dd></div>
+          </dl>
+        </section>
+        <p class="meta"><time datetime="2026-11-27">2026年11月27日</time> 制定</p>
+      </div>
+    </div>
+  </div>
+</Base>

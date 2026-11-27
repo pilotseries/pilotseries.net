@@ -1,0 +1,202 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import DownloadButtons from '../components/DownloadButtons.astro';
+import MaskingDemo from '../components/MaskingDemo.astro';
+import ProductCard from '../components/ProductCard.astro';
+import PostList from '../components/PostList.astro';
+import Shot from '../components/Shot.astro';
+import { getProducts, getPosts } from '../lib/content';
+import { characters, statusLabels } from '../lib/products';
+import { getLatestRelease } from '../lib/releases';
+import { SITE } from '../site';
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  return products.map((product) => ({ params: { product: product.id }, props: { product } }));
+}
+
+interface Props {
+  product: CollectionEntry<'products'>;
+}
+
+const { product } = Astro.props;
+const d = product.data;
+const character = characters[product.id];
+const isDrift = product.id === 'driftpilot';
+const { Content } = await render(product);
+const all = await getProducts();
+const related = d.related.flatMap(({ id, text }) => {
+  const entry = all.find((p) => p.id === id);
+  return entry ? [{ product: entry, connection: text }] : [];
+});
+const posts = (await getPosts()).filter((p) => p.data.product === product.id).slice(0, 5);
+const release = d.status === 'released' && d.repo ? await getLatestRelease(d.repo, d.assets) : undefined;
+const [heroShot, ...gallery] = d.screenshots;
+const sections = [
+  { id: 'usage', label: '使い方' },
+  { id: 'features', label: 'できること' },
+  ...(gallery.length ? [{ id: 'screenshots', label: '画面' }] : []),
+  { id: 'coverage', label: '対応' },
+  { id: 'safety', label: '安全のための約束' },
+  { id: 'first-run', label: '初めて開くとき' },
+  { id: 'faq', label: 'FAQ' },
+  { id: 'related', label: '関連製品' },
+];
+
+const description = `${d.tagline}。${d.summary}`;
+const software: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: d.name,
+  description,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: d.platforms.join(', '),
+  url: new URL(`/${product.id}/`, SITE.url).href,
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+if (heroShot) software.image = new URL(heroShot.src, SITE.url).href;
+if (release) {
+  software.offers = { '@type': 'Offer', price: '0', priceCurrency: 'JPY' };
+  software.downloadUrl = release.pageUrl;
+  if (release.version) software.softwareVersion = release.version;
+}
+const faq = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: d.faq.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
+};
+---
+
+<Base title={`${d.name}｜${d.tagline}`} description={description} image={d.image} jsonLd={[software, faq]}>
+  <div data-product={product.id}>
+    <section class="hero product-hero">
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="現在地"><a href="/products/">製品一覧</a><span aria-hidden="true">/</span><span aria-current="page">{d.name}</span></nav>
+        <div class:list={['hero-grid', { 'hero-tall': heroShot && heroShot.height > 1200 }]}>
+          <div class="hero-copy">
+            <div class="product-identity">
+              <img class="product-icon" src={`/images/${product.id}/icon.png`} alt="" width="40" height="40" />
+              <strong>{d.name}</strong>
+              <span class="status" data-status={d.status}>{statusLabels[d.status]}</span>
+            </div>
+            <h1>{d.headline.map((line) => <span>{line}</span>)}</h1>
+            <p class="lede">{d.summary}</p>
+            {release ? (
+              <>
+                <DownloadButtons product={product} />
+                <div class="hero-links">
+                  <a class="text-link" href="#first-run">初めて開くとき <span aria-hidden="true">↓</span></a>
+                  <a class="text-link" href={`https://github.com/${d.repo}`}>GitHub <span aria-hidden="true">↗</span></a>
+                </div>
+              </>
+            ) : (
+              <p class="platform-note meta">
+                {d.status === 'development' && <span class="release-note">公開時期は未定です。</span>}
+                {d.platforms.join('・')}
+              </p>
+            )}
+          </div>
+          {heroShot ? (
+            <div class="media-stage product-stage">
+              <Shot shot={heroShot} eager />
+            </div>
+          ) : (
+            <div class="media-stage character-stage">
+              <figure>
+                <img src={`/images/${product.id}/${character.asset}`} alt="" width="360" height="270" />
+                <figcaption>{character.name} <span> / </span> Pilot Flock</figcaption>
+              </figure>
+              <ul aria-label="接続方式"><li>SSH</li><li>Telnet</li><li>シリアル</li></ul>
+            </div>
+          )}
+        </div>
+        {d.screenshotNote && <p class="shot-note meta">{d.screenshotNote}</p>}
+      </div>
+    </section>
+
+    <div class="shell details-layout">
+      <nav class="local-nav" aria-label={`${d.name} のページ内ナビ`}>
+        <ul>
+          {sections.map(({ id, label }) => <li><a href={`#${id}`}>{label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="product-details">
+        <section id="usage" class="detail-section">
+          <h2>使い方</h2>
+          <ol class="steps">{d.steps.map((step) => <li>{step}</li>)}</ol>
+          {isDrift && <p><a class="text-link" href="https://github.com/yusaku-umemoto/DriftPilot/tree/main/examples/cisco">Cisco のサンプル config <span aria-hidden="true">↗</span></a></p>}
+        </section>
+
+        <section id="features" class="detail-section">
+          <h2>できること</h2>
+          <div class="feature-grid">
+            {d.features.map((feature) => <div><h3>{feature.title}</h3><p>{feature.text}</p></div>)}
+          </div>
+        </section>
+
+        {gallery.length > 0 && (
+          <section id="screenshots" class="detail-section">
+            <h2>画面</h2>
+            <div class="gallery">{gallery.map((shot) => <Shot shot={shot} />)}</div>
+          </section>
+        )}
+
+        <section id="coverage" class="detail-section">
+          <h2>対応</h2>
+          <div class="prose"><Content /></div>
+        </section>
+
+        <section id="safety" class="detail-section">
+          <h2>安全のための約束</h2>
+          <ul class="rules">{d.safety.map((rule) => <li>{rule}</li>)}</ul>
+          {isDrift && <MaskingDemo />}
+        </section>
+
+        <section id="first-run" class="detail-section">
+          <h2>初めて開くとき</h2>
+          <dl class="startup">
+            {d.startup.map(({ title, text }) => <div><dt>{title}</dt><dd>{text}</dd></div>)}
+          </dl>
+        </section>
+
+        <section id="faq" class="detail-section">
+          <h2>FAQ</h2>
+          <div class="faq">
+            {d.faq.map(({ question, answer }) => (
+              <details>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {posts.length > 0 && (
+          <section class="detail-section">
+            <h2>{d.name} の記事</h2>
+            <PostList posts={posts} />
+          </section>
+        )}
+      </div>
+    </div>
+
+    <section id="related" class="band band-alt">
+      <div class="shell">
+        <div class="section-heading">
+          <h2>関連製品</h2>
+          <a class="text-link" href="/products/">製品一覧 <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="card-grid card-grid-related">
+          {related.map((item) => <ProductCard {...item} />)}
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>

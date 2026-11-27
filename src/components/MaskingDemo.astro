@@ -1,0 +1,12 @@
+---
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+
+<figure class:list={['masking-demo', { 'masking-compact': compact }]}>
+  <figcaption>AI 送信前のマスキング例</figcaption>
+  <div class="masking-lines">
+    <div><span>ローカル</span><code>snmp-server community <del>lab-ro</del> RO</code></div>
+    <div><span>送信内容</span><code>snmp-server community <mark>&lt;secret:1&gt;</mark> RO</code></div>
+  </div>
+</figure>
