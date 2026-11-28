@@ -1,9 +1,9 @@
 ---
 name: DriftPilot
-role: config の diff
-tagline: 12 社のネットワーク機器に対応する config diff
-headline: [config を、, 構造で diff。]
-summary: ACL・インターフェース・経路・BGP を構造化 diff。AI 解析は任意で、機密情報をマスキングし、送信内容を承認してから実行します。
+role: config の比較
+tagline: 12 社のネットワーク機器に対応する config 比較（diff）
+headline: [並び順に​影響されない, config 比較。]
+summary: ACL・インターフェース・経路・BGP の単位で比較。行の並べ替えは差分に出ません。AI 解析は任意で、機密情報をマスキングし、送信内容を承認してから実行します。
 status: released
 order: 1
 repo: yusaku-umemoto/DriftPilot
@@ -39,12 +39,12 @@ screenshots:
     width: 1600
     height: 704
 features:
-  - title: config の構造化 diff
-    text: インターフェース・経路・ACL・BGP 単位で比較します。行の並べ替えだけなら構造化 diff に出ません。パースできない行は行単位の diff に残ります。
+  - title: 並び順に影響されない比較
+    text: インターフェース・経路・ACL・BGP 単位で比較します。行の並べ替えだけなら差分に出ません。パースできない行は行単位の比較に残ります。
   - title: マスキングして AI 解析
     text: パスワード・鍵・SNMP community を <secret:N> に置換。送信ペイロードの全体を確認し、承認してから AI に送信します。
   - title: 複数の show コマンドを含むログ
-    text: Tera Term などのログをプロンプトから機器・コマンド単位に分割。config と show 出力をまとめて比較し、diff の有無を一覧で確認できます。
+    text: Tera Term などのログをプロンプトから機器・コマンド単位に分割。config と show 出力をまとめて比較し、差分の有無を一覧で確認できます。
   - title: フォルダー単位の一括比較
     text: 変更前と変更後のファイルを、ファイル名や hostname でペアリング。ペアごとに機種を自動判定して比較します。
   - title: show 出力のテーブル比較
@@ -54,10 +54,10 @@ features:
 steps:
   - OS に合う配布物を開きます。Windows は ZIP のブロックを解除してから展開し、macOS はアプリを「アプリケーション」に移します。
   - 変更前・変更後の running-config などの config やログをドラッグ＆ドロップするか、「参照…」で選択します。比較は自動で始まります。
-  - diff を確認します。AI 解析を使う場合は「AI で解析」を選び、送信内容を確認して「送信する」を押します。
+  - 差分を確認します。AI 解析を使う場合は「AI で解析」を選び、送信内容を確認して「送信する」を押します。
 safety:
   - AI 解析と更新チェックを利用しなければ、アプリは外部と通信しません。更新チェックの宛先は GitHub Releases で、既定ではユーザーが操作したときだけ実行します。
-  - AI の宛先は設定した API または CLI です。既定は diff のみで、「差分＋全文を送る」を選択したときは config 全文も送ります。どちらも毎回、送信前に内容全体を表示します。
+  - AI の宛先は設定した API または CLI です。既定は差分のみで、「差分＋全文を送る」を選択したときは config 全文も送ります。どちらも毎回、送信前に内容全体を表示します。
   - 同じ機密値は同じ <secret:N> に置換します。安全にマスキングできない行は送信対象から外れます。マスキングパターンは driftpilot mask-patterns で確認できます。
   - API キーは Windows 資格情報マネージャーまたは macOS キーチェーンに保存します。結果を保存した JSON には元の値が入るため、元の config と同じ扱いにしてください。
 startup:
@@ -74,8 +74,8 @@ faq:
     answer: 比較はローカルで完結します。AI 解析と更新チェックを使わなければ外部通信はありません。
   - question: パスワードは AI に送られますか？
     answer: パスワードなどは <secret:N> に置換し、安全にマスキングできない行は送信対象から外します。送信内容の全体を表示し、承認を受けてから送信します。
-  - question: 構造化比較に未対応の機器も比較できますか？
-    answer: 行単位の diff は機器を問わず使えます。構造化比較は掲載の 12 社に対応します。
+  - question: 設定単位の比較に未対応の機器も比較できますか？
+    answer: 行単位の比較は機器を問わず使えます。設定単位の比較は掲載の 12 社に対応します。
   - question: どの AI が使えますか？
     answer: OpenAI 互換 API、Anthropic API、ローカルの AI CLI に対応します。API を使う場合は利用者の API キーを設定します。
   - question: 利用料金はかかりますか？
@@ -87,11 +87,11 @@ related:
     text: PartsPilot の CLI 経由で音声入力を利用できます。
 ---
 
-### 構造化 diff の対応 12 社
+### 設定単位の比較に対応する 12 社
 
 機種は config の内容から自動判定します。手動で選択することもできます。
 
-| ベンダー | 構造化比較の対象 |
+| ベンダー | 設定単位で比較する対象 |
 | --- | --- |
 | Cisco | IOS / IOS-XE / NX-OS、IOS-XR、ASA |
 | Arista | EOS（SD-WAN ブロックを含む） |
@@ -106,7 +106,7 @@ related:
 | Check Point | Gaia |
 | F5 | BIG-IP（`tmsh list`・`bigip.conf`） |
 
-構造化できる範囲は機種によって異なります。重点対応は Cisco Catalyst（IOS-XE）・FortiGate・Si-R です。パースできない行も行単位の diff に残ります。
+設定単位で読める範囲は機種によって異なります。重点対応は Cisco Catalyst（IOS-XE）・FortiGate・Si-R です。パースできない行も行単位の比較に残ります。
 
 - PAN-OS は汎用の構造で比較します。インターフェース・経路などの共通項目へのマッピングは未対応です。
 - 富士通 SR-S、NEC IX は未対応です。Aruba AOS-CX は Cisco 系パーサーで処理します。

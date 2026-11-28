@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { title, description = SITE.description, image = '/images/series/og.png', type = 'website', jsonLd, noindex = false } = Astro.props;
-const fullTitle = title ? `${title}｜${SITE.name}` : `${SITE.name}｜インフラエンジニア向け config diff・機器運用ツール`;
+const fullTitle = title ? `${title}｜${SITE.name}` : `${SITE.name}｜インフラエンジニア向け config 比較（diff）・機器運用ツール`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 const path = Astro.url.pathname;

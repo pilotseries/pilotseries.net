@@ -7,11 +7,11 @@ import { getProducts } from '../lib/content';
 const products = await getProducts();
 ---
 
-<Base title="製品一覧｜config diff・機器調査・一括投入・ファイル配布">
+<Base title="製品一覧｜config 比較・機器調査・一括投入・ファイル配布">
   <div class="shell listing">
     <header class="page-heading">
       <h1>製品一覧</h1>
-      <p class="lede">config の diff、機器調査、コマンドの一括投入、ファイル配布。ネットワークの作業に合わせて選べる 4 製品です。</p>
+      <p class="lede">config の比較、機器調査、コマンドの一括投入、ファイル配布。ネットワークの作業に合わせて選べる 4 製品です。</p>
     </header>
     <div class="card-grid card-grid-list">
       {products.map((product) => <ProductCard product={product} heading="h2" />)}

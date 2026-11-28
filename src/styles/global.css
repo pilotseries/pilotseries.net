@@ -97,7 +97,7 @@ h3 { font-size: 1.14rem; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr); align-items: center; gap: clamp(26px, 4.2vw, 64px); }
 .hero-copy { min-width: 0; }
 .hero-copy h1 { margin-block: 20px 19px; font-size: clamp(2.75rem, 5.1vw, 4.65rem); font-weight: 850; line-height: 1.13; }
-.hero-copy h1 span { display: block; }
+.hero-copy h1 span { display: block; word-break: keep-all; overflow-wrap: anywhere; }
 .hero-copy h1 span + span { color: var(--product-ink); }
 .hero-copy .lede { max-width: 33rem; }
 .product-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; }
