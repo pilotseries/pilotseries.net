@@ -1,66 +1,130 @@
 ---
 import Base from '../layouts/Base.astro';
-import DownloadButtons from '../components/DownloadButtons.astro';
-import MaskingDemo from '../components/MaskingDemo.astro';
 import ProductFlow from '../components/ProductFlow.astro';
 import ProductCard from '../components/ProductCard.astro';
 import PostList from '../components/PostList.astro';
-import Shot from '../components/Shot.astro';
 import { getProducts, getPosts } from '../lib/content';
+import { getLatestRelease } from '../lib/releases';
+import { statusLabels } from '../lib/products';
 import { SITE } from '../site';
 
 const products = await getProducts();
-const drift = products.find((p) => p.id === 'driftpilot')!;
 const posts = (await getPosts()).slice(0, 3);
-const highlights = [
-  { href: '/driftpilot/#coverage', label: '12 社の config', text: 'Cisco・FortiGate・Juniper など', icon: '▤' },
-  { href: '/driftpilot/#safety', label: 'AI 送信前にマスキング', text: '送信内容の全体を確認して承認', icon: '◈' },
-  { href: '/driftpilot/#usage', label: 'ローカルで比較', text: 'AI と更新チェックを使わずに動作', icon: '⌁' },
+
+// 図に出す役割。製品カードの role より短い言葉にする
+const conceptRoles: Record<string, string> = {
+  commandpilot: '調査',
+  unisonpilot: '一括投入',
+  driftpilot: '比較',
+  partspilot: '共通部品',
+};
+const conceptOrder = ['commandpilot', 'unisonpilot', 'driftpilot', 'partspilot'];
+const conceptProducts = conceptOrder.flatMap((id) => {
+  const p = products.find((x) => x.id === id);
+  return p ? [p] : [];
+});
+
+const principles = [
+  {
+    title: 'いつもの道具のまま',
+    text: 'SSH・Telnet・シリアル端末、config の比較、TFTP や Syslog。現場で使う道具を、AI なしでもそのまま使えます。',
+  },
+  {
+    title: 'AI と連携する',
+    text: '機器の調査、ログや差分の解析を AI に任せられます。接続先は API、Claude Code・Codex などの CLI、ローカル LLM から選べます。',
+  },
+  {
+    title: '決めるのは人',
+    text: 'AI は既定でオフ。送る前に機密情報をマスキングし、送信内容を表示します。機器に入れるコマンドは、既定で人の承認が必要です。',
+  },
 ];
+
+const releases = (
+  await Promise.all(
+    products
+      .filter((p) => p.data.status === 'released' && p.data.repo)
+      .map(async (p) => ({ product: p, release: await getLatestRelease(p.data.repo!, p.data.assets) })),
+  )
+).filter(({ release }) => release.version);
+
+const facts = [
+  { label: '対応 OS', value: 'Windows・macOS' },
+  { label: '価格', value: '無償。DriftPilot は Apache-2.0 で GitHub に公開' },
+  { label: 'AI の接続先', value: 'OpenAI 互換・Anthropic の API、Claude Code・Codex CLI、ローカル LLM' },
+  { label: 'config 比較の対応', value: 'Cisco・Juniper・Fortinet・Palo Alto など 12 社', href: '/driftpilot/#coverage' },
+];
+
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'ja' },
   { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, logo: `${SITE.url}/favicon.svg`, sameAs: [SITE.github] },
 ];
+const fmtDate = (s?: string) => (s ? new Date(s).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) : '');
 ---
 
 <Base jsonLd={jsonLd}>
   <section class="hero home-hero" data-product="driftpilot" aria-labelledby="hero-title">
     <div class="shell hero-grid">
       <div class="hero-copy">
-        <div class="product-identity">
-          <img class="product-icon" src="/images/driftpilot/icon.png" alt="" width="40" height="40" />
-          <strong>DriftPilot</strong>
-          <span class="status" data-status="released">公開済み</span>
+        <p class="eyebrow">インフラエンジニア向けデスクトップツール</p>
+        <h1 id="hero-title"><span>いつもの道具に</span><span>AI を。</span></h1>
+        <p class="lede">Pilot シリーズは、ネットワーク機器・サーバーの調査、コマンドの一括投入、config の比較に使うツール群です。AI と連携して作業を進め、機器への投入は人が確認してから行います。</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#products">製品を見る</a>
+          <a class="button button-secondary" href="/driftpilot/">DriftPilot をダウンロード</a>
         </div>
-        <h1 id="hero-title"><span>並び順に<wbr />影響されない</span><span>config 比較。</span></h1>
-        <p class="lede">12 社のネットワーク機器の config を、interface・ACL・経路・BGP の単位で比較。行の並べ替えは差分に出ません。AI 解析は機密情報をマスキングしてから送信。AI と更新チェックを使わず、通信なしで比較できます。</p>
-        <DownloadButtons product={drift} />
-        <a class="text-link" href="/driftpilot/">DriftPilot の詳細 <span aria-hidden="true">→</span></a>
       </div>
-      <div class="media-stage home-stage">
-        <Shot shot={{ ...drift.data.screenshots[0], caption: 'Cisco config の比較結果（v0.2.3）' }} eager />
-        <MaskingDemo compact />
+      <div class="media-stage concept-stage">
+        <figure class="concept" aria-labelledby="concept-caption">
+          <figcaption id="concept-caption" class="sr-only">AI と Pilot シリーズが連携し、人が確認してからネットワーク機器・サーバーに投入する</figcaption>
+          <div class="concept-ai">AI</div>
+          <div class="concept-link" aria-hidden="true"><span class="concept-arrow">↕</span>連携</div>
+          <div class="concept-series">
+            <p>Pilot シリーズ</p>
+            <ul>
+              {conceptProducts.map((p) => (
+                <li data-product={p.id}>
+                  <a href={`/${p.id}/`}>
+                    <img src={`/images/${p.id}/icon.png`} alt="" width="34" height="34" />
+                    <strong>{conceptRoles[p.id]}</strong>
+                    <small>{p.data.name}</small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="concept-link" aria-hidden="true"><span class="concept-arrow">↓</span>人が確認して投入</div>
+          <div class="concept-devices">ネットワーク機器・サーバー</div>
+        </figure>
       </div>
     </div>
+  </section>
+
+  <section class="band" aria-labelledby="idea-title">
     <div class="shell">
-      <div class="highlights">
-        {highlights.map(({ href, label, text, icon }) => (
-          <a href={href}>
-            <span class="highlight-icon" aria-hidden="true">{icon}</span>
-            <div><strong>{label}</strong><span>{text}</span></div>
-            <span class="highlight-arrow" aria-hidden="true">→</span>
-          </a>
+      <div class="section-heading">
+        <div>
+          <h2 id="idea-title">考え方</h2>
+          <p>インフラエンジニアが使ってきた道具と AI を、無理なくつなぐ。</p>
+        </div>
+      </div>
+      <div class="principles">
+        {principles.map(({ title, text }, i) => (
+          <div>
+            <span class="principle-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="band" aria-labelledby="products-title">
+  <section id="products" class="band band-alt" aria-labelledby="products-title">
     <div class="shell">
       <div class="section-heading">
         <div>
-          <h2 id="products-title">Pilot シリーズの製品</h2>
-          <p>インフラエンジニア向けのデスクトップツール。</p>
+          <h2 id="products-title">製品</h2>
+          <p>公開済みは DriftPilot。ほかの製品も順次公開します。</p>
         </div>
         <a class="text-link" href="/products/">製品一覧 <span aria-hidden="true">→</span></a>
       </div>
@@ -71,15 +135,65 @@ const jsonLd = [
     </div>
   </section>
 
-  {posts.length > 0 && (
-    <section class="band band-alt" aria-labelledby="news-title">
-      <div class="shell">
-        <div class="section-heading">
-          <h2 id="news-title">ブログ</h2>
-          <a class="text-link" href="/blog/">記事一覧 <span aria-hidden="true">→</span></a>
-        </div>
-        <PostList posts={posts} />
+  <section class="band" aria-labelledby="facts-title">
+    <div class="shell">
+      <div class="section-heading">
+        <h2 id="facts-title">概要</h2>
       </div>
-    </section>
-  )}
+      <dl class="facts">
+        {facts.map(({ label, value, href }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{href ? <a href={href}>{value}</a> : value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="band band-alt" aria-labelledby="news-title">
+    <div class="shell">
+      <div class="section-heading">
+        <div>
+          <h2 id="news-title">更新情報</h2>
+          <p>リリースは GitHub Releases から毎日取り込みます。</p>
+        </div>
+        <div class="hero-links">
+          <a class="text-link" href="/blog/">記事一覧 <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/rss.xml">RSS <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="news-grid">
+        <div>
+          <h3>最新リリース</h3>
+          <ul class="release-list">
+            {releases.map(({ product, release }) => (
+              <li data-product={product.id}>
+                <img class="product-icon" src={`/images/${product.id}/icon.png`} alt="" width="36" height="36" loading="lazy" />
+                <div>
+                  <strong>{product.data.name} <span class="release-version">v{release.version}</span></strong>
+                  <span class="meta">{fmtDate(release.publishedAt)}</span>
+                </div>
+                <a class="text-link" href={release.pageUrl}>リリースノート <span aria-hidden="true">↗</span></a>
+              </li>
+            ))}
+            {products.filter((p) => p.data.status !== 'released').map((p) => (
+              <li data-product={p.id}>
+                <img class="product-icon" src={`/images/${p.id}/icon.png`} alt="" width="36" height="36" loading="lazy" />
+                <div>
+                  <strong>{p.data.name}</strong>
+                  <span class="meta">{p.data.role}</span>
+                </div>
+                <span class="status" data-status={p.data.status}>{statusLabels[p.data.status]}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3>ブログ</h3>
+          {posts.length > 0 ? <PostList posts={posts} /> : <p class="meta">記事はまだありません。</p>}
+        </div>
+      </div>
+    </div>
+  </section>
 </Base>
