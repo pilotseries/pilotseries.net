@@ -7,7 +7,10 @@ import { getProducts } from '../lib/content';
 const products = await getProducts();
 ---
 
-<Base title="製品一覧｜config 比較・機器調査・一括投入・ファイル配布">
+<Base
+  title="製品一覧｜config 比較・機器調査・一括投入・ファイル配布"
+  description="Pilot シリーズの製品一覧。12 社の config を設定単位で比較する DriftPilot、SSH・Telnet・シリアルで機器を調査する CommandPilot、複数台へコマンドを一括投入する UnisonPilot、TFTP・SFTP でファイルを配布する PartsPilot。"
+>
   <div class="shell listing">
     <header class="page-heading">
       <h1>製品一覧</h1>
