@@ -66,7 +66,7 @@ safety:
   - 通信先は接続する機器と設定した AI の宛先です。常駐プロセスや待ち受けポートはありません。
 startup:
   - title: macOS の配置と Gatekeeper
-    text: UnisonPilot.app は /Applications に移します。ブロックされた場合は右クリックして「開く」か、システム設定の「プライバシーとセキュリティ」から「このまま開く」を選びます。
+    text: UnisonPilot.app は /Applications に移します。初めて開くときに「開いていません」と表示されたら「完了」を押し、システム設定の「プライバシーとセキュリティ」の下の方にある「このまま開く」を選びます。「ゴミ箱に入れる」は押しません。
   - title: macOS のキーチェーン
     text: 署名なしのビルドを入れ替えると、キーチェーンのアクセス許可を求められます。
   - title: Windows の ZIP と SmartScreen
