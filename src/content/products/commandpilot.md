@@ -72,7 +72,7 @@ safety:
   - 承認モードを下げるときや AI の対象範囲を広げるときはユーザーが変更内容を確認し、操作を監査ログに記録します。
 startup:
   - title: macOS の Gatekeeper
-    text: dmg を開き、CommandPilot.app を /Applications または ~/Applications に移します。Gatekeeper が表示された場合は右クリックして「開く」か、システム設定の「プライバシーとセキュリティ」から「このまま開く」を選びます。
+    text: dmg を開き、CommandPilot.app を /Applications または ~/Applications に移します。初めて開くときに「“CommandPilot” は開いていません」と表示されたら「完了」を押し、システム設定の「プライバシーとセキュリティ」の下の方にある「このまま開く」を選びます。「ゴミ箱に入れる」は押しません。
   - title: macOS の権限
     text: 認証情報の取得時にキーチェーンの確認が出ます。音声入力を使う場合はマイクの許可が必要です。
   - title: Windows の ZIP・SmartScreen・WebView2
