@@ -86,7 +86,7 @@ related:
   - id: driftpilot
     text: 実行ログを、DriftPilot に渡すことを前提としたフォルダー構成で保存します。
   - id: commandpilot
-    text: ジョブで NG になった機器のログをマスキングし、CommandPilot に渡して調査を依頼できます。
+    text: 機器台帳の CSV を CommandPilot の機器一覧に取り込めます。
   - id: partspilot
     text: ファームウェア配布は PartsPilot の TFTP／FTP を利用します。ログ解析にはローカル LLM も指定できます。
 ---

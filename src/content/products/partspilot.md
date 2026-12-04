@@ -80,7 +80,7 @@ related:
   - id: driftpilot
     text: DriftPilot の音声入力は PartsPilot の CLI を経由します。
   - id: commandpilot
-    text: CommandPilot の「AI に頼む」から音声入力が呼び出されます。
+    text: CommandPilot の「AI アシスタント」から、音声入力と案件資料の検索が呼び出されます。
   - id: unisonpilot
     text: UnisonPilot のファームウェア配布は PartsPilot の TFTP／FTP を使用します。
 ---
