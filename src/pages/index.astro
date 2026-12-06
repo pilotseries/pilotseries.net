@@ -16,9 +16,10 @@ const conceptRoles: Record<string, string> = {
   commandpilot: '調査',
   unisonpilot: '一括投入',
   driftpilot: '比較',
+  graphpilot: '構成図',
   partspilot: '共通部品',
 };
-const conceptOrder = ['commandpilot', 'unisonpilot', 'driftpilot', 'partspilot'];
+const conceptOrder = ['commandpilot', 'unisonpilot', 'driftpilot', 'graphpilot', 'partspilot'];
 const conceptProducts = conceptOrder.flatMap((id) => {
   const p = products.find((x) => x.id === id);
   return p ? [p] : [];
