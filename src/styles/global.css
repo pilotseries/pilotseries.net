@@ -31,6 +31,7 @@
 [data-product="commandpilot"] { --product-hue: 21; }
 [data-product="unisonpilot"] { --product-hue: 222; }
 [data-product="partspilot"] { --product-hue: 166; }
+[data-product="graphpilot"] { --product-hue: 195; }
 [data-product] {
   --product-ink: light-dark(hsl(var(--product-hue) 62% 34%), hsl(var(--product-hue) 84% 81%));
   --product-wash: light-dark(hsl(var(--product-hue) 65% 96%), hsl(var(--product-hue) 26% 19%));

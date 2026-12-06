@@ -44,7 +44,7 @@ const products = await getProducts();
           <h2>Pilot Flock</h2>
           <p class="meta">Pilot シリーズのキャラクター</p>
           <div class="flock-grid">
-            {products.map((product) => {
+            {products.filter((product) => characters[product.id]).map((product) => {
               const character = characters[product.id];
               return (
                 <a href={`/${product.id}/`} data-product={product.id}>
