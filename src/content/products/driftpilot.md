@@ -48,7 +48,7 @@ features:
   - title: フォルダー単位の一括比較
     text: 変更前と変更後のファイルを、ファイル名や hostname でペアリング。ペアごとに機種を自動判定して比較します。
   - title: show 出力のテーブル比較
-    text: 機種とコマンドを指定し、同梱の ntc-templates で show 出力をテーブル化して比較します。テンプレートがなければ行単位で比較します。
+    text: 機種（cisco_ios など）を選ぶと、同梱の ntc-templates で show 出力を表に読み、インターフェースや経路の行ごとに変わった列だけを出します。表に出ない行が変わったときは、行単位の比較も出します。機種が「自動」のときと、テンプレートがないときは行単位で比較します。
   - title: 結果の保存・エクスポート
     text: JSON で保存した結果を再度開けます。HTML・CSV にもエクスポートできます。
 steps:
@@ -113,7 +113,7 @@ related:
 
 ### show コマンドとテキスト
 
-`show ip route`、`show ip arp`、`show lldp neighbors`、`show interfaces status` など、テンプレートがある show 出力はテーブルとして比較できます。IOS-XE には `cisco_ios` を指定します。行単位の diff は任意の config・show 出力・テキストに使えます。
+`show ip interface brief`、`show ip route`、`show ip arp`、`show lldp neighbors`、`show interfaces status` など、テンプレートがある show 出力は、機種を選ぶとテーブルとして比較できます（Cisco IOS・NX-OS・IOS-XR・ASA、Arista、Juniper、FortiGate、Si-R など）。IOS-XE には `cisco_ios` を選びます。1 つの出力を比べるときは「show のコマンド」も入れます。複数のコマンドを含むログは、プロンプトの行からコマンドを読みます。機種が「自動」のままだと、show 出力は行単位で比較します。行単位の diff は任意の config・show 出力・テキストに使えます。
 
 ### 対応 OS
 
