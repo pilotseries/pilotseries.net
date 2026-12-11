@@ -1,6 +1,6 @@
 // ビルドのときに GitHub Releases の最新版を読み、OS ごとのダウンロード URL を決める。
 // 添付ファイル名に版が入っている（例 DriftPilot-0.2.10-windows-x64.zip）ので、
-// releases/latest/download/<固定名> は使えない。毎日のビルドで最新に追いつく。
+// releases/latest/download/<固定名> は使えない。1 時間ごとのビルドで最新に追いつく。
 
 export type DownloadLink = { os: string; label: string; url: string; size?: number };
 export type ReleaseInfo = {

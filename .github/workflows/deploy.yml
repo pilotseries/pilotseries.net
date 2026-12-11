@@ -3,9 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  # 製品の新しい版をダウンロードのボタンに反映するため、毎日組み立て直す
+  # 製品の新しい版と Zenn の新しい記事をトップに反映するため、1 時間ごとに組み立て直す
+  # 毎時 0 分は GitHub Actions が混んで遅れやすいので、17 分にずらす
   schedule:
-    - cron: '0 21 * * *' # 毎朝 6:00（日本時間）
+    - cron: '17 * * * *'
   # 製品の repo から、リリースのときに呼べる
   repository_dispatch:
     types: [release-published]

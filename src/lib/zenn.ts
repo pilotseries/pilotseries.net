@@ -1,4 +1,4 @@
-// ビルドのときに Zenn の RSS を読み、トップに出す記事を決める。毎日のビルドで新しい記事に追いつく。
+// ビルドのときに Zenn の RSS を読み、トップに出す記事を決める。1 時間ごとのビルドで新しい記事に追いつく。
 
 export const ZENN_USER = 'pilotseries';
 export const ZENN_URL = `https://zenn.dev/${ZENN_USER}`;
